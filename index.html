@@ -243,6 +243,7 @@
 
       state.monthRemaining = Math.round((state.monthRemaining - sales + Number.EPSILON) * 100) / 100;
       state.yearRemaining = Math.round((state.yearRemaining - sales + Number.EPSILON) * 100) / 100;
+      state.recordRemaining = Math.round((state.recordRemaining - sales + Number.EPSILON) * 100) / 100;
       // L'horodatage indique le moment où la saisie est faite, même si elle concerne une journée passée.
       state.lastChange = new Date().toISOString();
       persist();
