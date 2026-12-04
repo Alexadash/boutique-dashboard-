@@ -22,7 +22,7 @@
     .eyebrow { color: var(--accent); font-size: .75rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
     h1 { margin: 7px 0 5px; font-size: clamp(1.9rem, 4vw, 2.55rem); letter-spacing: -.045em; }
     .subtitle { margin: 0; color: var(--muted); }
-    .cards { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; }
+    .cards { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 18px; }
     .card, .sales, .footer { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
     .card { padding: 24px; }
     .card-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
@@ -84,6 +84,11 @@
         <div class="amount" id="yearDisplay">—</div>
         <div class="caption">Après déduction des ventes quotidiennes</div>
       </article>
+      <article class="card">
+        <div class="card-top"><h2>Pour battre 2025</h2><span class="pill">RECORD</span></div>
+        <div class="amount" id="recordDisplay">—</div>
+        <div class="caption">Montant restant pour dépasser les ventes de 2025</div>
+      </article>
     </section>
 
     <section class="sales" aria-labelledby="salesTitle">
@@ -121,6 +126,10 @@
             <label for="yearStart">Montant de départ de l'année ($)</label>
             <input id="yearStart" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Montant annuel">
           </div>
+          <div>
+            <label for="recordStart">Montant restant pour battre 2025 ($)</label>
+            <input id="recordStart" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Montant à dépasser">
+          </div>
           <button id="setStartingAmounts" type="button">Enregistrer les montants de départ</button>
         </div>
         <p class="note">À utiliser au début du mois/de l'année, ou pour corriger les montants. Cette action remplace les deux montants restants; elle ne modifie pas les ventes déjà enregistrées ailleurs.</p>
@@ -146,13 +155,14 @@
           return {
             monthRemaining: Number.isFinite(saved.monthRemaining) ? saved.monthRemaining : null,
             yearRemaining: Number.isFinite(saved.yearRemaining) ? saved.yearRemaining : null,
+            recordRemaining: Number.isFinite(saved.recordRemaining) ? saved.recordRemaining : null,
             lastChange: typeof saved.lastChange === "string" ? saved.lastChange : null
           };
         }
       } catch (error) {
         console.warn("Lecture des données impossible.", error);
       }
-      return { monthRemaining: null, yearRemaining: null, lastChange: null };
+      return { monthRemaining: null, yearRemaining: null, recordRemaining: null, lastChange: null };
     }
 
     let state = readData();
@@ -173,6 +183,8 @@
         state.monthRemaining === null ? "À configurer" : money.format(state.monthRemaining);
       document.getElementById("yearDisplay").textContent =
         state.yearRemaining === null ? "À configurer" : money.format(state.yearRemaining);
+      document.getElementById("recordDisplay").textContent =
+        state.recordRemaining === null ? "À configurer" : money.format(state.recordRemaining);
       document.getElementById("lastChange").textContent =
         state.lastChange ? dateTime.format(new Date(state.lastChange)) : "Aucune modification pour le moment";
     }
@@ -193,14 +205,18 @@
       if (month === null) return;
       const year = validAmount(document.getElementById("yearStart"));
       if (year === null) return;
+      const record = validAmount(document.getElementById("recordStart"));
+      if (record === null) return;
 
       state.monthRemaining = month;
       state.yearRemaining = year;
+      state.recordRemaining = record;
       state.lastChange = new Date().toISOString();
       persist();
       render();
       document.getElementById("monthStart").value = "";
       document.getElementById("yearStart").value = "";
+      document.getElementById("recordStart").value = "";
       document.querySelector("details").open = false;
     });
 
@@ -219,7 +235,7 @@
         return;
       }
 
-      if (state.monthRemaining === null || state.yearRemaining === null) {
+      if (state.monthRemaining === null || state.yearRemaining === null || state.recordRemaining === null) {
         alert("Commence par définir les montants de départ du mois et de l'année.");
         document.querySelector("details").open = true;
         return;
