@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>Objectifs de vente — Boutique</title>
+  <style>
+    :root {
+      --bg: #f3f5f8; --surface: #fff; --text: #172033; --muted: #687386;
+      --line: #e5e9f0; --accent: #315ee7; --accent-soft: #edf2ff;
+      --shadow: 0 12px 34px rgba(24,39,75,.07);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 38px 18px;
+      background: var(--bg); color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .wrap { width: min(900px, 100%); margin: 0 auto; }
+    header { margin-bottom: 27px; }
+    .eyebrow { color: var(--accent); font-size: .75rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    h1 { margin: 7px 0 5px; font-size: clamp(1.9rem, 4vw, 2.55rem); letter-spacing: -.045em; }
+    .subtitle { margin: 0; color: var(--muted); }
+    .cards { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; }
+    .card, .sales, .footer { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
+    .card { padding: 24px; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .card h2 { margin: 0; font-size: 1rem; }
+    .pill { padding: 5px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: .72rem; font-weight: 800; }
+    .amount { margin: 24px 0 4px; font-size: clamp(2.1rem,5vw,2.85rem); font-weight: 820; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+    .caption { color: var(--muted); font-size: .85rem; }
+    .sales { margin-top: 19px; padding: 24px; }
+    .sales h2 { margin: 0 0 6px; font-size: 1.12rem; }
+    .sales p { margin: 0 0 18px; color: var(--muted); font-size: .9rem; }
+    label { display: block; margin-bottom: 7px; color: var(--muted); font-size: .82rem; font-weight: 700; }
+    .entry-row { display: flex; gap: 10px; }
+    input {
+      width: 100%; min-width: 0; border: 1px solid #d7deea; border-radius: 11px;
+      padding: 12px 13px; color: var(--text); background: #fff; font: inherit; font-size: 1rem;
+      outline: none;
+    }
+    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(49,94,231,.12); }
+    button {
+      flex: 0 0 auto; border: 0; border-radius: 11px; padding: 12px 18px;
+      background: var(--accent); color: white; font: inherit; font-weight: 750; cursor: pointer;
+    }
+    button:hover { filter: brightness(1.06); }
+    .last-change { margin-top: 18px; padding: 15px 18px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.65); }
+    .last-label { color: var(--muted); font-size: .76rem; font-weight: 750; text-transform: uppercase; letter-spacing: .07em; }
+    .last-value { margin-top: 4px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .setup { margin-top: 24px; }
+    details { border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.55); padding: 13px 16px; }
+    summary { cursor: pointer; color: var(--muted); font-size: .85rem; font-weight: 700; }
+    .setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+    .setup-grid button { grid-column: 1 / -1; justify-self: start; }
+    .note { color: var(--muted); font-size: .78rem; line-height: 1.5; margin: 12px 2px 0; }
+    @media (max-width: 650px) {
+      body { padding: 25px 13px; }
+      .cards, .setup-grid { grid-template-columns: 1fr; }
+      .card, .sales { padding: 19px; }
+      .entry-row { flex-direction: column; }
+      .entry-row button { width: 100%; }
+      .setup-grid button { grid-column: auto; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="eyebrow">Tableau de bord · Boutique</div>
+      <h1>Objectifs de vente</h1>
+      <p class="subtitle">Le montant restant à réaliser pour atteindre les objectifs.</p>
+    </header>
+
+    <section class="cards" aria-label="Montants restants">
+      <article class="card">
+        <div class="card-top"><h2>Reste à faire ce mois-ci</h2><span class="pill">MENSUEL</span></div>
+        <div class="amount" id="monthDisplay">—</div>
+        <div class="caption">Après déduction des ventes quotidiennes</div>
+      </article>
+      <article class="card">
+        <div class="card-top"><h2>Reste à faire cette année</h2><span class="pill">ANNUEL</span></div>
+        <div class="amount" id="yearDisplay">—</div>
+        <div class="caption">Après déduction des ventes quotidiennes</div>
+      </article>
+    </section>
+
+    <section class="sales" aria-labelledby="salesTitle">
+      <h2 id="salesTitle">Ajouter les ventes de la journée</h2>
+      <p>Le montant sera soustrait des objectifs mensuel et annuel.</p>
+      <form id="salesForm">
+        <div class="setup-grid" style="margin-top:0">
+          <div>
+            <label for="salesDate">Date de la journée</label>
+            <input id="salesDate" type="date" required>
+          </div>
+          <div>
+            <label for="salesInput">Ventes réalisées ($)</label>
+            <input id="salesInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ex. 350,00" required>
+          </div>
+          <button type="submit">Ajouter cette journée</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="last-change" aria-live="polite">
+      <div class="last-label">Dernière modification</div>
+      <div class="last-value" id="lastChange">Aucune modification pour le moment</div>
+    </section>
+
+    <section class="setup">
+      <details>
+        <summary>Définir ou corriger les montants de départ</summary>
+        <div class="setup-grid">
+          <div>
+            <label for="monthStart">Montant de départ du mois ($)</label>
+            <input id="monthStart" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Montant mensuel">
+          </div>
+          <div>
+            <label for="yearStart">Montant de départ de l'année ($)</label>
+            <input id="yearStart" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Montant annuel">
+          </div>
+          <button id="setStartingAmounts" type="button">Enregistrer les montants de départ</button>
+        </div>
+        <p class="note">À utiliser au début du mois/de l'année, ou pour corriger les montants. Cette action remplace les deux montants restants; elle ne modifie pas les ventes déjà enregistrées ailleurs.</p>
+      </details>
+    </section>
+
+    <p class="note">Les données sont conservées dans le navigateur de cet ordinateur. Elles ne sont pas synchronisées avec d'autres appareils. Pense à réinitialiser les montants de départ au début d'une nouvelle période.</p>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "boutique-dashboard-v2";
+    const money = new Intl.NumberFormat("fr-CA", {
+      style: "currency", currency: "CAD", minimumFractionDigits: 2
+    });
+    const dateTime = new Intl.DateTimeFormat("fr-CA", {
+      dateStyle: "long", timeStyle: "medium", timeZone: "America/Toronto"
+    });
+
+    function readData() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved && typeof saved === "object") {
+          return {
+            monthRemaining: Number.isFinite(saved.monthRemaining) ? saved.monthRemaining : null,
+            yearRemaining: Number.isFinite(saved.yearRemaining) ? saved.yearRemaining : null,
+            lastChange: typeof saved.lastChange === "string" ? saved.lastChange : null
+          };
+        }
+      } catch (error) {
+        console.warn("Lecture des données impossible.", error);
+      }
+      return { monthRemaining: null, yearRemaining: null, lastChange: null };
+    }
+
+    let state = readData();
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function localDateInputValue(date = new Date()) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function render() {
+      document.getElementById("monthDisplay").textContent =
+        state.monthRemaining === null ? "À configurer" : money.format(state.monthRemaining);
+      document.getElementById("yearDisplay").textContent =
+        state.yearRemaining === null ? "À configurer" : money.format(state.yearRemaining);
+      document.getElementById("lastChange").textContent =
+        state.lastChange ? dateTime.format(new Date(state.lastChange)) : "Aucune modification pour le moment";
+    }
+
+    function validAmount(input) {
+      const value = Number(input.value);
+      if (input.value.trim() === "" || !Number.isFinite(value) || value < 0) {
+        input.setCustomValidity("Entre un montant positif ou égal à zéro.");
+        input.reportValidity();
+        input.setCustomValidity("");
+        return null;
+      }
+      return Math.round((value + Number.EPSILON) * 100) / 100;
+    }
+
+    document.getElementById("setStartingAmounts").addEventListener("click", () => {
+      const month = validAmount(document.getElementById("monthStart"));
+      if (month === null) return;
+      const year = validAmount(document.getElementById("yearStart"));
+      if (year === null) return;
+
+      state.monthRemaining = month;
+      state.yearRemaining = year;
+      state.lastChange = new Date().toISOString();
+      persist();
+      render();
+      document.getElementById("monthStart").value = "";
+      document.getElementById("yearStart").value = "";
+      document.querySelector("details").open = false;
+    });
+
+    document.getElementById("salesForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const sales = validAmount(document.getElementById("salesInput"));
+      if (sales === null) return;
+
+      const selectedDate = document.getElementById("salesDate").value;
+      if (!selectedDate) {
+        alert("Choisis la date de la journée.");
+        return;
+      }
+      if (selectedDate > localDateInputValue()) {
+        alert("Tu ne peux pas ajouter les ventes d'une journée future.");
+        return;
+      }
+
+      if (state.monthRemaining === null || state.yearRemaining === null) {
+        alert("Commence par définir les montants de départ du mois et de l'année.");
+        document.querySelector("details").open = true;
+        return;
+      }
+
+      state.monthRemaining = Math.round((state.monthRemaining - sales + Number.EPSILON) * 100) / 100;
+      state.yearRemaining = Math.round((state.yearRemaining - sales + Number.EPSILON) * 100) / 100;
+      // L'horodatage indique le moment où la saisie est faite, même si elle concerne une journée passée.
+      state.lastChange = new Date().toISOString();
+      persist();
+      render();
+      document.getElementById("salesInput").value = "";
+      document.getElementById("salesDate").value = localDateInputValue();
+    });
+
+    document.getElementById("salesDate").value = localDateInputValue();
+    render();
+  </script>
+</body>
+</html>
