@@ -29,6 +29,7 @@
     .card h2 { margin: 0; font-size: 1rem; }
     .pill { padding: 5px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: .72rem; font-weight: 800; }
     .amount { margin: 24px 0 4px; font-size: clamp(2.1rem,5vw,2.85rem); font-weight: 820; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+    .amount.goal-complete { color: #16845b; font-size: 1.45rem; letter-spacing: -.02em; }
     .caption { color: var(--muted); font-size: .85rem; }
     .sales { margin-top: 19px; padding: 24px; }
     .sales h2 { margin: 0 0 6px; font-size: 1.12rem; }
@@ -206,16 +207,27 @@
     }
 
     function render() {
-      document.getElementById("monthDisplay").textContent =
-        state.monthRemaining === null ? "À configurer" : money.format(state.monthRemaining);
-      document.getElementById("yearDisplay").textContent =
-        state.yearRemaining === null ? "À configurer" : money.format(state.yearRemaining);
-      document.getElementById("recordDisplay").textContent =
-        state.recordRemaining === null ? "À configurer" : money.format(state.recordRemaining);
       const daysLeft = remainingSellingDays(state.lastAddedDate);
-      document.getElementById("monthAverage").textContent = averageText(state.monthRemaining, daysLeft);
-      document.getElementById("yearAverage").textContent = averageText(state.yearRemaining, daysLeft);
-      document.getElementById("recordAverage").textContent = averageText(state.recordRemaining, daysLeft);
+
+      function renderGoal(displayId, averageId, amount) {
+        const display = document.getElementById(displayId);
+        const average = document.getElementById(averageId);
+
+        if (amount !== null && amount < 0) {
+          display.textContent = "Objectif accompli!";
+          display.classList.add("goal-complete");
+          average.hidden = true;
+        } else {
+          display.textContent = amount === null ? "À configurer" : money.format(amount);
+          display.classList.remove("goal-complete");
+          average.hidden = false;
+          average.textContent = averageText(amount, daysLeft);
+        }
+      }
+
+      renderGoal("monthDisplay", "monthAverage", state.monthRemaining);
+      renderGoal("yearDisplay", "yearAverage", state.yearRemaining);
+      renderGoal("recordDisplay", "recordAverage", state.recordRemaining);
 
       document.getElementById("lastChange").textContent =
         state.lastChange ? dateTime.format(new Date(state.lastChange)) : "Aucune modification pour le moment";
