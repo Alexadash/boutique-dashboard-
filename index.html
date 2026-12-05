@@ -77,17 +77,17 @@
       <article class="card">
         <div class="card-top"><h2>Reste à faire ce mois-ci</h2><span class="pill">MENSUEL</span></div>
         <div class="amount" id="monthDisplay">—</div>
-        <div class="caption">Après déduction des ventes quotidiennes</div>
+        <div class="caption" id="monthAverage">Moyenne nécessaire par jour : —</div>
       </article>
       <article class="card">
         <div class="card-top"><h2>Reste à faire cette année</h2><span class="pill">ANNUEL</span></div>
         <div class="amount" id="yearDisplay">—</div>
-        <div class="caption">Après déduction des ventes quotidiennes</div>
+        <div class="caption" id="yearAverage">Moyenne nécessaire par jour : —</div>
       </article>
       <article class="card">
         <div class="card-top"><h2>Pour battre 2025</h2><span class="pill">RECORD</span></div>
         <div class="amount" id="recordDisplay">—</div>
-        <div class="caption">Montant restant pour dépasser les ventes de 2025</div>
+        <div class="caption" id="recordAverage">Moyenne nécessaire par jour : —</div>
       </article>
     </section>
 
@@ -156,13 +156,14 @@
             monthRemaining: Number.isFinite(saved.monthRemaining) ? saved.monthRemaining : null,
             yearRemaining: Number.isFinite(saved.yearRemaining) ? saved.yearRemaining : null,
             recordRemaining: Number.isFinite(saved.recordRemaining) ? saved.recordRemaining : null,
+            lastAddedDate: typeof saved.lastAddedDate === "string" ? saved.lastAddedDate : null,
             lastChange: typeof saved.lastChange === "string" ? saved.lastChange : null
           };
         }
       } catch (error) {
         console.warn("Lecture des données impossible.", error);
       }
-      return { monthRemaining: null, yearRemaining: null, recordRemaining: null, lastChange: null };
+      return { monthRemaining: null, yearRemaining: null, recordRemaining: null, lastAddedDate: null, lastChange: null };
     }
 
     let state = readData();
@@ -178,6 +179,32 @@
       return `${year}-${month}-${day}`;
     }
 
+    function remainingSellingDays(lastDate) {
+      if (!lastDate) return null;
+      const [year, month, day] = lastDate.split("-").map(Number);
+      const start = new Date(year, month - 1, day, 12);
+      const end = new Date(year, 11, 31, 12);
+      let count = 0;
+
+      // Compte du lendemain de la dernière date saisie jusqu'au 31 décembre inclus.
+      for (let date = new Date(start); date < end; ) {
+        date.setDate(date.getDate() + 1);
+        if (date.getMonth() === 11 && date.getDate() === 25) continue;
+        count++;
+      }
+      return count;
+    }
+
+    function averageText(amount, days) {
+      if (amount === null) return "Moyenne nécessaire par jour : —";
+      if (days === null) return "Ajoute une journée pour calculer la moyenne";
+      if (days === 0) {
+        return amount <= 0 ? "Objectif atteint!" : "Objectif restant : " + money.format(amount);
+      }
+      return money.format(amount / days) + " / jour (" + days +
+        (days === 1 ? " jour restant)" : " jours restants)");
+    }
+
     function render() {
       document.getElementById("monthDisplay").textContent =
         state.monthRemaining === null ? "À configurer" : money.format(state.monthRemaining);
@@ -185,6 +212,11 @@
         state.yearRemaining === null ? "À configurer" : money.format(state.yearRemaining);
       document.getElementById("recordDisplay").textContent =
         state.recordRemaining === null ? "À configurer" : money.format(state.recordRemaining);
+      const daysLeft = remainingSellingDays(state.lastAddedDate);
+      document.getElementById("monthAverage").textContent = averageText(state.monthRemaining, daysLeft);
+      document.getElementById("yearAverage").textContent = averageText(state.yearRemaining, daysLeft);
+      document.getElementById("recordAverage").textContent = averageText(state.recordRemaining, daysLeft);
+
       document.getElementById("lastChange").textContent =
         state.lastChange ? dateTime.format(new Date(state.lastChange)) : "Aucune modification pour le moment";
     }
@@ -211,6 +243,7 @@
       state.monthRemaining = month;
       state.yearRemaining = year;
       state.recordRemaining = record;
+      state.lastAddedDate = document.getElementById("salesDate").value || localDateInputValue();
       state.lastChange = new Date().toISOString();
       persist();
       render();
@@ -244,6 +277,7 @@
       state.monthRemaining = Math.round((state.monthRemaining - sales + Number.EPSILON) * 100) / 100;
       state.yearRemaining = Math.round((state.yearRemaining - sales + Number.EPSILON) * 100) / 100;
       state.recordRemaining = Math.round((state.recordRemaining - sales + Number.EPSILON) * 100) / 100;
+      state.lastAddedDate = selectedDate;
       // L'horodatage indique le moment où la saisie est faite, même si elle concerne une journée passée.
       state.lastChange = new Date().toISOString();
       persist();
