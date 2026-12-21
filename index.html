@@ -79,7 +79,7 @@
 
     <section class="cards" aria-label="Montants restants">
       <article class="card">
-        <div class="card-top"><h2>Mensuel objectif 2026</h2><span class="pill">MENSUEL</span></div>
+        <div class="card-top"><h2>Mensuel objectif 2026</h2></div>
         <div class="amount" id="monthDisplay">—</div>
         <div class="caption" id="monthAverage">Moyenne nécessaire par jour : —</div>
         <div class="goal-result" id="monthResult" hidden>
@@ -88,7 +88,7 @@
         </div>
       </article>
       <article class="card">
-        <div class="card-top"><h2>Mensuel battre décembre 2025</h2><span class="pill">ANNUEL</span></div>
+        <div class="card-top"><h2>Mensuel battre décembre 2025</h2></div>
         <div class="amount" id="yearDisplay">—</div>
         <div class="caption" id="yearAverage">Moyenne nécessaire par jour : —</div>
         <div class="goal-result" id="yearResult" hidden>
@@ -97,7 +97,7 @@
         </div>
       </article>
       <article class="card">
-        <div class="card-top"><h2>Annuel battre 2025</h2><span class="pill">RECORD</span></div>
+        <div class="card-top"><h2>Annuel battre 2025</h2></div>
         <div class="amount" id="recordDisplay">—</div>
         <div class="caption" id="recordAverage">Moyenne nécessaire par jour : —</div>
         <div class="goal-result" id="recordResult" hidden>
@@ -156,7 +156,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "boutique-dashboard-v2";
+    const STORAGE_KEY = "boutique-dashboard-v3";
     const money = new Intl.NumberFormat("fr-CA", {
       style: "currency", currency: "CAD", minimumFractionDigits: 2
     });
@@ -172,6 +172,9 @@
             monthRemaining: Number.isFinite(saved.monthRemaining) ? saved.monthRemaining : null,
             yearRemaining: Number.isFinite(saved.yearRemaining) ? saved.yearRemaining : null,
             recordRemaining: Number.isFinite(saved.recordRemaining) ? saved.recordRemaining : null,
+            monthBaseline: Number.isFinite(saved.monthBaseline) ? saved.monthBaseline : null,
+            yearBaseline: Number.isFinite(saved.yearBaseline) ? saved.yearBaseline : null,
+            recordBaseline: Number.isFinite(saved.recordBaseline) ? saved.recordBaseline : null,
             lastAddedDate: typeof saved.lastAddedDate === "string" ? saved.lastAddedDate : null,
             lastChange: typeof saved.lastChange === "string" ? saved.lastChange : null
           };
@@ -179,7 +182,11 @@
       } catch (error) {
         console.warn("Lecture des données impossible.", error);
       }
-      return { monthRemaining: null, yearRemaining: null, recordRemaining: null, lastAddedDate: null, lastChange: null };
+      return {
+        monthRemaining: null, yearRemaining: null, recordRemaining: null,
+        monthBaseline: null, yearBaseline: null, recordBaseline: null,
+        lastAddedDate: null, lastChange: null
+      };
     }
 
     let state = readData();
@@ -230,13 +237,21 @@
         const result = document.getElementById(resultId);
 
         if (amount !== null && amount <= 0 && baseline !== null && baseline > 0) {
-          const percentage = ((baseline - amount) / baseline) * 100;
+          const surplus = Math.max(0, -amount);
+          const percentage = ((baseline + surplus) / baseline) * 100;
           display.hidden = true;
           average.hidden = true;
           result.hidden = false;
           document.getElementById(percentageId).textContent =
             percentage.toLocaleString("fr-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " %";
-          document.getElementById(surplusId).textContent = "+" + money.format(Math.max(0, -amount));
+          document.getElementById(surplusId).textContent = "+" + money.format(surplus);
+        } else if (amount !== null && amount <= 0) {
+          result.hidden = true;
+          display.hidden = false;
+          average.hidden = false;
+          display.textContent = "Objectif atteint!";
+          display.classList.add("goal-complete");
+          average.hidden = true;
         } else {
           result.hidden = true;
           display.hidden = false;
@@ -280,6 +295,9 @@
       state.monthRemaining = month;
       state.yearRemaining = year;
       state.recordRemaining = record;
+      state.monthBaseline = month;
+      state.yearBaseline = year;
+      state.recordBaseline = record;
       state.lastAddedDate = document.getElementById("salesDate").value || localDateInputValue();
       state.lastChange = new Date().toISOString();
       persist();
