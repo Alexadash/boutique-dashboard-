@@ -30,6 +30,10 @@
     .pill { padding: 5px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: .72rem; font-weight: 800; }
     .amount { margin: 24px 0 4px; font-size: clamp(2.1rem,5vw,2.85rem); font-weight: 820; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
     .amount.goal-complete { color: #16845b; font-size: 1.45rem; letter-spacing: -.02em; }
+    .record-result { margin-top: 20px; color: #16845b; font-variant-numeric: tabular-nums; }
+    .record-percentage { font-size: clamp(2.1rem,5vw,2.85rem); font-weight: 820; letter-spacing: -.05em; }
+    .record-surplus { margin-top: 5px; font-size: 1.25rem; font-weight: 750; }
+    .record-caption { margin-top: 5px; color: #16845b; font-size: .85rem; }
     .caption { color: var(--muted); font-size: .85rem; }
     .sales { margin-top: 19px; padding: 24px; }
     .sales h2 { margin: 0 0 6px; font-size: 1.12rem; }
@@ -89,6 +93,11 @@
         <div class="card-top"><h2>Pour battre 2025</h2><span class="pill">RECORD</span></div>
         <div class="amount" id="recordDisplay">—</div>
         <div class="caption" id="recordAverage">Moyenne nécessaire par jour : —</div>
+        <div class="record-result" id="recordResult" hidden>
+          <div class="record-percentage" id="recordPercentage"></div>
+          <div class="record-surplus" id="recordSurplus"></div>
+          <div class="record-caption">des ventes de 2025</div>
+        </div>
       </article>
     </section>
 
@@ -157,6 +166,7 @@
             monthRemaining: Number.isFinite(saved.monthRemaining) ? saved.monthRemaining : null,
             yearRemaining: Number.isFinite(saved.yearRemaining) ? saved.yearRemaining : null,
             recordRemaining: Number.isFinite(saved.recordRemaining) ? saved.recordRemaining : null,
+            recordBaseline: Number.isFinite(saved.recordBaseline) ? saved.recordBaseline : null,
             lastAddedDate: typeof saved.lastAddedDate === "string" ? saved.lastAddedDate : null,
             lastChange: typeof saved.lastChange === "string" ? saved.lastChange : null
           };
@@ -227,7 +237,26 @@
 
       renderGoal("monthDisplay", "monthAverage", state.monthRemaining);
       renderGoal("yearDisplay", "yearAverage", state.yearRemaining);
-      renderGoal("recordDisplay", "recordAverage", state.recordRemaining);
+      const recordDisplay = document.getElementById("recordDisplay");
+      const recordAverage = document.getElementById("recordAverage");
+      const recordResult = document.getElementById("recordResult");
+
+      if (state.recordRemaining !== null && state.recordRemaining < 0 &&
+          state.recordBaseline !== null && state.recordBaseline > 0) {
+        const percentage = ((state.recordBaseline - state.recordRemaining) / state.recordBaseline) * 100;
+        recordDisplay.hidden = true;
+        recordAverage.hidden = true;
+        recordResult.hidden = false;
+        document.getElementById("recordPercentage").textContent =
+          percentage.toLocaleString("fr-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " %";
+        document.getElementById("recordSurplus").textContent =
+          "+" + money.format(-state.recordRemaining);
+      } else {
+        recordResult.hidden = true;
+        recordDisplay.hidden = false;
+        recordAverage.hidden = false;
+        renderGoal("recordDisplay", "recordAverage", state.recordRemaining);
+      }
 
       document.getElementById("lastChange").textContent =
         state.lastChange ? dateTime.format(new Date(state.lastChange)) : "Aucune modification pour le moment";
