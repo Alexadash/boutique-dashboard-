@@ -135,20 +135,20 @@
         <summary>Définir ou corriger les montants de départ</summary>
         <div class="setup-grid">
           <div>
-            <label for="monthStart">Reste à faire — objectif mensuel 2026 ($)</label>
-            <input id="monthStart" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Montant mensuel">
+            <label for="monthStart">Montant restant initial — objectif mensuel 2026 ($)</label>
+            <input id="monthStart" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ex. 85 000">
           </div>
           <div>
-            <label for="yearStart">Reste à faire — battre décembre 2025 ($)</label>
-            <input id="yearStart" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Montant annuel">
+            <label for="yearStart">Montant restant initial — battre décembre 2025 ($)</label>
+            <input id="yearStart" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ex. 70 575,94">
           </div>
           <div>
-            <label for="recordStart">Reste à faire — battre l'année 2025 ($)</label>
-            <input id="recordStart" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Montant à dépasser">
+            <label for="recordStart">Montant restant initial — battre l'année 2025 ($)</label>
+            <input id="recordStart" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ex. 46 216">
           </div>
           <button id="setStartingAmounts" type="button">Enregistrer les montants de départ</button>
         </div>
-        <p class="note">Entre les montants restant à réaliser pour chacun des trois objectifs. Ces montants servent aussi de référence pour calculer le pourcentage atteint et le surplus.</p>
+        <p class="note">Entre les montants restant à réaliser au départ : 85 000 $ pour l’objectif mensuel 2026, 70 575,94 $ pour battre décembre 2025 et 46 216 $ pour battre l’année 2025. Le pourcentage annuel utilise le chiffre d’affaires total 2025 de 914 772 $.</p>
       </details>
     </section>
 
@@ -156,7 +156,8 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "boutique-dashboard-v3";
+    const STORAGE_KEY = "boutique-dashboard-v4";
+    const ANNUAL_2025_TOTAL = 914772;
     const money = new Intl.NumberFormat("fr-CA", {
       style: "currency", currency: "CAD", minimumFractionDigits: 2
     });
@@ -297,7 +298,7 @@
       state.recordRemaining = record;
       state.monthBaseline = month;
       state.yearBaseline = year;
-      state.recordBaseline = record;
+      state.recordBaseline = ANNUAL_2025_TOTAL;
       state.lastAddedDate = document.getElementById("salesDate").value || localDateInputValue();
       state.lastChange = new Date().toISOString();
       persist();
